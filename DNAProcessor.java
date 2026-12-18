@@ -26,8 +26,17 @@ public class DNAProcessor {
      * HINT: "ACGT".indexOf(oneLetter) is -1 when oneLetter is not a valid base.
      */
     public static boolean isValidDNA(String dna) {
-        // TODO
-        return false;
+        if (dna.length() == 0) {
+            return false;
+        }
+
+        for (int i = 0; i < dna.length(); i++) {
+            String letter = dna.substring(i, i + 1);
+            if ("ACGT".indexOf(letter) == -1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -35,8 +44,14 @@ public class DNAProcessor {
      * Example: countBase("GATTACA", "A") returns 3
      */
     public static int countBase(String dna, String base) {
-        // TODO
-        return -1;
+        int count = 0;
+        for (int i = 0; i < dna.length(); i++) {
+            String letter = dna.substring(i, i + 1);
+            if (letter.equals(base)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
@@ -46,8 +61,11 @@ public class DNAProcessor {
      * Example: gcContent("GCAT") returns 50.0
      */
     public static double gcContent(String dna) {
-        // TODO
-        return -1.0;
+        if (dna.length() == 0) {
+            return 0.0;
+        }
+        int gcCount = countBase(dna, "G") + countBase(dna, "C");
+        return ((double) gcCount / dna.length()) * 100.0;
     }
 
     // =====================================================================
@@ -59,8 +77,16 @@ public class DNAProcessor {
      * Returns "?" if base is not a valid base. (Use equals.)
      */
     public static String complementBase(String base) {
-        // TODO
-        return "";
+        if (base.equals("A")) {
+            return "T";
+        } else if (base.equals("T")) {
+            return "A";
+        } else if (base.equals("C")) {
+            return "G";
+        } else if (base.equals("G")) {
+            return "C";
+        }
+        return "?";
     }
 
     /**
@@ -68,8 +94,12 @@ public class DNAProcessor {
      * Example: complement("GATTACA") returns "CTAATGT"
      */
     public static String complement(String dna) {
-        // TODO
-        return "";
+        String result = "";
+        for (int i = 0; i < dna.length(); i++) {
+            String letter = dna.substring(i, i + 1);
+            result = result + complementBase(letter);
+        }
+        return result;
     }
 
     /**
@@ -77,8 +107,11 @@ public class DNAProcessor {
      * Example: reverse("GATTACA") returns "ACATTAG"
      */
     public static String reverse(String dna) {
-        // TODO
-        return "";
+        String result = "";
+        for (int i = dna.length() - 1; i >= 0; i--) {
+            result = result + dna.substring(i, i + 1);
+        }
+        return result;
     }
 
     /**
@@ -86,8 +119,7 @@ public class DNAProcessor {
      * Example: reverseComplement("GATTACA") returns "TGTAATC"
      */
     public static String reverseComplement(String dna) {
-        // TODO
-        return "";
+        return reverse(complement(dna));
     }
 
     /**
@@ -95,9 +127,19 @@ public class DNAProcessor {
      * Example: transcribe("GATTACA") returns "GAUUACA"
      */
     public static String transcribe(String dna) {
-        // TODO
-        return "";
+        String result = "";
+        for (int i = 0; i < dna.length(); i++) {
+            String letter = dna.substring(i, i + 1);
+            if (letter.equals("T")) {
+                result = result + "U";
+            } else {
+                result = result + letter;
+            }
+        }
+        
+                return result;
     }
+    
 
     // =====================================================================
     // LEVEL 3 - Searching (indexOf + substring(from))
@@ -111,8 +153,18 @@ public class DNAProcessor {
      *       forward to just past where you found it.
      */
     public static int countOccurrences(String dna, String pattern) {
-        // TODO
-        return -1;
+        int count = 0;
+        int start = 0;
+        while (start < dna.length()) {
+            int found = dna.substring(start).indexOf(pattern);
+            if (found == -1) {
+                break;
+            }
+             
+            start = start + found + 1;
+            count++;
+        }
+        return count;
     }
 
     /**
@@ -121,8 +173,12 @@ public class DNAProcessor {
      * Example: replaceFirst("GATTACA", "TT", "CC") returns "GACCACA"
      */
     public static String replaceFirst(String dna, String target, String replacement) {
-        // TODO
-        return "";
+        int position = dna.indexOf(target);
+        if (position == -1) {
+            return dna;
+        }
+        return dna.substring(0, position) + replacement
+                + dna.substring(position + target.length());
     }
 
     /**
@@ -136,7 +192,18 @@ public class DNAProcessor {
      * Example: findGene("CCATGAAATTTGGGTAGCC") returns "ATGAAATTTGGGTAG"
      */
     public static String findGene(String dna) {
-        // TODO
+        int start = dna.indexOf("ATG");
+        if (start == -1) {
+            return "";
+        }
+        int position1 = start;
+        while (position1 + 3 <= dna.length()) {
+            String codon = dna.substring(position1, position1 + 3);
+            if (codon.equals("TAA") || codon.equals("TAG") || codon.equals("TGA")) {
+                return dna.substring(start, position1 + 3);
+            }
+            position1 = position1 + 3;
+        }
         return "";
     }
 
@@ -150,8 +217,17 @@ public class DNAProcessor {
      * Example: hammingDistance("GATTACA", "GACTATA") returns 2
      */
     public static int hammingDistance(String a, String b) {
-        // TODO
-        return -2;
+        if (a.length() != b.length()) {
+            return -1;
+        }
+
+        int differences = 0;
+        for (int i = 0; i < a.length(); i++) {
+            if (!a.substring(i, i + 1).equals(b.substring(i, i + 1))) {
+                differences++;
+            }
+        }
+        return differences;
     }
 
     /**
@@ -159,8 +235,17 @@ public class DNAProcessor {
      * Example: commonPrefix("GATTACA", "GATCCC") returns "GAT"
      */
     public static String commonPrefix(String a, String b) {
-        // TODO
-        return "?";
+        int limit = a.length();
+        if (b.length() < limit) {
+            limit = b.length();
+        }
+
+        int length = 0;
+        while (length < limit
+                && a.substring(length, length + 1).equals(b.substring(length, length + 1))) {
+            length++;
+        }
+        return a.substring(0, length);
     }
 
     /**
@@ -169,8 +254,10 @@ public class DNAProcessor {
      * Example: alphabeticallyFirst("GATTACA", "GATC") returns "GATC"
      */
     public static String alphabeticallyFirst(String a, String b) {
-        // TODO
-        return "?";
+        if (a.compareTo(b) <= 0) {
+            return a;
+        }
+        return b;
     }
 
     /**
@@ -179,7 +266,6 @@ public class DNAProcessor {
      * Example: isReverseComplementPalindrome("GAATTC") returns true
      */
     public static boolean isReverseComplementPalindrome(String dna) {
-        // TODO
-        return false;
+        return dna.equals(reverseComplement(dna));
     }
 }
